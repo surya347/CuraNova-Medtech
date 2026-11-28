@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Resource__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Marks this contact as a CuraNova engineer who can be staffed on deployments. Mirrors how Certinia PSA flags a Contact as a resource.</description>
+    <label>Is Delivery Resource</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Checkbox</type>
+</CustomField>

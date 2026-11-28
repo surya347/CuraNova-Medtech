@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Default_Bill_Rate__c</fullName>
+    <description>Hourly rate charged to the hospital. Copied onto an Assignment when staffed, never read live, so historical margin stays stable when rates change.</description>
+    <label>Default Bill Rate</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Currency</type>
+</CustomField>

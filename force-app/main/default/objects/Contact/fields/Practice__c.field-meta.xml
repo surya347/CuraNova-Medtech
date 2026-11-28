@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Practice__c</fullName>
+    <label>Practice</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Biomedical Engineering</fullName>
+                <default>true</default>
+                <label>Biomedical Engineering</label>
+            </value>
+            <value>
+                <fullName>Clinical Applications</fullName>
+                <default>false</default>
+                <label>Clinical Applications</label>
+            </value>
+            <value>
+                <fullName>Validation and Compliance</fullName>
+                <default>false</default>
+                <label>Validation and Compliance</label>
+            </value>
+            <value>
+                <fullName>Managed Services</fullName>
+                <default>false</default>
+                <label>Managed Services</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
