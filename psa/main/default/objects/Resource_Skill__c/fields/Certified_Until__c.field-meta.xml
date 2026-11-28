@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Certified_Until__c</fullName>
+    <description>Device certifications expire. Staffing should not match an engineer whose certification lapses before the deployment ends.</description>
+    <label>Certified Until</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

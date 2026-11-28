@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Invoiced_Is_Immutable</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISNEW()), OR(ISPICKVAL(PRIORVALUE(Status__c), &apos;Invoiced&apos;), ISPICKVAL(PRIORVALUE(Status__c), &apos;Paid&apos;)), ISCHANGED(Amount__c))</errorConditionFormula>
+    <errorDisplayField>Amount__c</errorDisplayField>
+    <errorMessage>An invoiced billing event cannot have its amount changed. Raise a credit instead.</errorMessage>
+</ValidationRule>

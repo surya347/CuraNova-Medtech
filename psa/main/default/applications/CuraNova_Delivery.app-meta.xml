@@ -1,0 +1,25 @@
+x   <?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Professional services delivery for CuraNova MedTech: deployment projects, resourcing, timecards, billing and utilization.</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>CuraNova Delivery</label>
+    <navType>Standard</navType>
+    <tabs>standard-home</tabs>
+    <tabs>Project__c</tabs>
+    <tabs>Milestone__c</tabs>
+    <tabs>Resource_Request__c</tabs>
+    <tabs>Assignment__c</tabs>
+    <tabs>Timecard__c</tabs>
+    <tabs>Billing_Event__c</tabs>
+    <tabs>Utilization__c</tabs>
+    <tabs>Skill__c</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

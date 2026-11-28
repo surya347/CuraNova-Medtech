@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Project__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Lookup, not master-detail, so concurrent Friday submissions do not contend for a lock on the project record. Rollups are written by Apex instead.</description>
+    <label>Deployment Project</label>
+    <referenceTo>Project__c</referenceTo>
+    <relationshipLabel>Timecards</relationshipLabel>
+    <relationshipName>Timecards</relationshipName>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

@@ -5,7 +5,8 @@
       "default": true
     },
     { "path": "sales-cloud" },
-    { "path": "service-cloud" }
+    { "path": "service-cloud" },
+    { "path": "psa" }
   ],
   "name": "CuraNova Medtech",
   "namespace": "",

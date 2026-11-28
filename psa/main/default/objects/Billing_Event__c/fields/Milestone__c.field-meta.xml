@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Milestone__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Set for fixed-price billing. Blank on monthly time-and-materials runs.</description>
+    <label>Milestone</label>
+    <referenceTo>Milestone__c</referenceTo>
+    <relationshipLabel>Billing Events</relationshipLabel>
+    <relationshipName>Billing_Events</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

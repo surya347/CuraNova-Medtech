@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Complete_Needs_Actual_Date</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(OR(ISPICKVAL(Status__c, &apos;Complete&apos;), ISPICKVAL(Status__c, &apos;Approved&apos;), ISPICKVAL(Status__c, &apos;Billed&apos;)), ISBLANK(Actual_Date__c))</errorConditionFormula>
+    <errorDisplayField>Actual_Date__c</errorDisplayField>
+    <errorMessage>Set the Actual Date before marking a milestone complete.</errorMessage>
+</ValidationRule>

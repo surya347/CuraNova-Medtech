@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Fixed_Price_Needs_Value</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+  ISPICKVAL(Type__c, &apos;Fixed Price&apos;),
+  OR(ISBLANK(Contract_Value__c), Contract_Value__c &lt;= 0)
+)</errorConditionFormula>
+    <errorDisplayField>Contract_Value__c</errorDisplayField>
+    <errorMessage>A fixed-price project needs a contract value above zero.</errorMessage>
+</ValidationRule>
