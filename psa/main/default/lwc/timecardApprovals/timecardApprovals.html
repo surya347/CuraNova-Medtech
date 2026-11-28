@@ -1,0 +1,165 @@
+<template>
+    <div class="approvals">
+
+        <div class="head">
+            <div class="head-text">
+                <h1 class="head-title">Timecard Approvals</h1>
+                <p class="head-sub">
+                    The weeks waiting on your decision.
+                    <lightning-helptext
+                        content="Only timecards routed to you are listed. Approving a batch releases those weeks for billing; sending one back returns it to the engineer with your note.">
+                    </lightning-helptext>
+                </p>
+            </div>
+            <div class="head-actions">
+                <template if:true={hasRows}>
+                    <span class="count-pill">{queueSummary}</span>
+                </template>
+                <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
+                    alternative-text="Refresh the queue" title="Refresh the queue"
+                    disabled={working} onclick={handleRefresh}></lightning-button-icon>
+            </div>
+        </div>
+
+        <template if:true={error}>
+            <div class="alert alert-error" role="alert">
+                <lightning-icon icon-name="utility:error" size="xx-small"
+                    variant="inverse"></lightning-icon>
+                <span>{error}</span>
+            </div>
+        </template>
+
+        <div class="body">
+            <template if:true={working}>
+                <div class="busy">
+                    <lightning-spinner alternative-text="Working" size="small"
+                        variant="brand"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasRows}>
+
+                <div class="bulk">
+                    <label class="all">
+                        <input type="checkbox" checked={allSelected} onchange={handleSelectAll} />
+                        <span>Select every week</span>
+                    </label>
+                    <div class="bulk-right">
+                        <lightning-input type="text" variant="label-hidden"
+                            class="bulk-comment" placeholder="Note for the approval (optional)"
+                            value={approveComment}
+                            onchange={handleApproveComment}></lightning-input>
+                        <lightning-button variant="brand" label={approveLabel}
+                            disabled={nothingSelected}
+                            onclick={handleApproveSelected}></lightning-button>
+                    </div>
+                </div>
+
+                <div class="scroller">
+                    <table class="rows">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="pick"><span class="sr">Select</span></th>
+                                <th scope="col">Engineer</th>
+                                <th scope="col">Project</th>
+                                <th scope="col">Week</th>
+                                <th scope="col" class="num">Total</th>
+                                <th scope="col" class="num">
+                                    Non-billable
+                                    <lightning-helptext
+                                        content="Hours on the week that will not be invoiced. Flagged when more than 20% of the week is non-billable, which usually means mis-coded time or unplanned rework.">
+                                    </lightning-helptext>
+                                </th>
+                                <th scope="col" class="num">
+                                    Margin
+                                    <lightning-helptext
+                                        content="The project's current margin percentage. A thin margin makes non-billable hours on that project more expensive than they look.">
+                                    </lightning-helptext>
+                                </th>
+                                <th scope="col" class="act"><span class="sr">Decision</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={rows} for:item="row">
+                                <tr key={row.workitemId} class="row">
+                                    <td class="pick" data-label="Select">
+                                        <input type="checkbox" data-id={row.workitemId}
+                                            checked={row.isSelected} onchange={handleRowSelect}
+                                            title="Include this week in the batch" />
+                                    </td>
+                                    <th scope="row" class="who" data-label="Engineer">
+                                        <span class="nm">{row.resourceName}</span>
+                                        <span class="sub">{row.practiceLabel}</span>
+                                    </th>
+                                    <td data-label="Project">
+                                        <span class="nm">{row.projectName}</span>
+                                    </td>
+                                    <td data-label="Week">{row.weekLabel}</td>
+                                    <td class="num" data-label="Total hours">
+                                        <span class="metric">{row.totalHours}</span>
+                                        <span class="sub">{row.splitLabel}</span>
+                                    </td>
+                                    <td class="num" data-label="Non-billable">
+                                        <span class={row.nonBillableClass}>{row.nonBillableHours}</span>
+                                        <span class="sub">{row.nonBillableNote}</span>
+                                    </td>
+                                    <td class="num" data-label="Margin">
+                                        <span class={row.marginClass}>{row.marginLabel}</span>
+                                    </td>
+                                    <td class="act" data-label="Decision">
+                                        <lightning-button variant="destructive-text"
+                                            label="Reject" data-id={row.workitemId}
+                                            disabled={working}
+                                            onclick={handleOpenReject}></lightning-button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="scroll-hint">Scroll sideways for the full row.</p>
+            </template>
+
+            <template if:false={hasRows}>
+                <template if:false={error}>
+                    <div class="empty">
+                        <lightning-icon icon-name="utility:check" size="small"
+                            variant="success"></lightning-icon>
+                        <p class="empty-title">Nothing waiting for your approval</p>
+                        <p class="empty-body">
+                            Every timecard routed to you has been decided. New submissions
+                            appear here as soon as your engineers send them.
+                        </p>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </div>
+
+    <template if:true={showRejectModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true"
+            aria-labelledby="reject-heading" class="modal">
+            <div class="modal-box">
+                <header class="modal-head">
+                    <h2 id="reject-heading" class="modal-title">Send this week back</h2>
+                    <p class="modal-sub">{rejectTargetName}</p>
+                </header>
+                <div class="modal-body">
+                    <lightning-textarea label="Why are you rejecting it?"
+                        value={rejectComment} onchange={handleRejectComment}
+                        placeholder="e.g. Tuesday's 9 hours are coded to the wrong project."
+                        field-level-help="The engineer sees this note, so say what needs changing. A rejection without a reason comes straight back unchanged."
+                        required></lightning-textarea>
+                </div>
+                <footer class="modal-foot">
+                    <lightning-button label="Cancel" variant="neutral"
+                        onclick={handleCloseReject}></lightning-button>
+                    <lightning-button label="Reject week" variant="destructive"
+                        disabled={rejectDisabled}
+                        onclick={handleConfirmReject}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="backdrop"></div>
+    </template>
+</template>
