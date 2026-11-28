@@ -33,6 +33,14 @@ public with sharing class WorkPlannerController {
         @AuraEnabled public Decimal capacity;
     }
 
+    /** What came of a submit, so the component can word its toast honestly. */
+    public class SubmitOutcome {
+        @AuraEnabled public Id timecardId;
+        @AuraEnabled public String status;
+        @AuraEnabled public Boolean queued;
+        @AuraEnabled public String message;
+    }
+
     /**
      * Date.toStartOfWeek() follows the running user's locale, so the same grid
      * would start on Sunday for one viewer and Monday for another. CuraNova's week
@@ -43,6 +51,53 @@ public with sharing class WorkPlannerController {
     private static Date mondayOf(Date d) {
         Integer offset = Math.mod(Date.newInstance(1900, 1, 1).daysBetween(d), 7);
         return d.addDays(-offset);
+    }
+
+    /**
+     * Send the running user's week to their delivery manager.
+     *
+     * A Timecard__c points at one deployment project, so a week where somebody
+     * worked across two rollouts holds two timecards routed to two managers. This
+     * used to query the week with LIMIT 1, which submitted whichever card came
+     * back first and silently left the other sitting in Draft -- unbilled, with
+     * nothing on screen to say so. TimesheetController.submitWeek is now the one
+     * place that knows how to submit a week, and this method keeps its old shape
+     * for existing callers by collapsing the per-project outcomes into one.
+     */
+    @AuraEnabled
+    public static SubmitOutcome submitWeekForApproval(String weekStartText) {
+        List<TimesheetController.SubmitResult> results =
+            TimesheetController.submitWeek(weekStartText);
+
+        SubmitOutcome outcome = new SubmitOutcome();
+        outcome.status = 'Submitted';
+        outcome.timecardId = results.isEmpty() ? null : results[0].timecardId;
+
+        Integer queued = 0;
+        String firstProblem;
+        List<String> names = new List<String>();
+        for (TimesheetController.SubmitResult r : results) {
+            names.add(r.projectName);
+            if (r.queued == true) {
+                queued++;
+            } else if (firstProblem == null) {
+                firstProblem = r.message;
+            }
+        }
+
+        outcome.queued = (queued == results.size());
+        if (outcome.queued) {
+            outcome.message = (results.size() == 1)
+                ? 'Sent to your delivery manager for approval.'
+                : results.size() + ' projects sent for approval: '
+                    + String.join(names, ', ') + '.';
+        } else {
+            outcome.message = queued + ' of ' + results.size()
+                + ' projects went through. First problem: '
+                + (String.isBlank(firstProblem)
+                    ? 'the approval request was not accepted.' : firstProblem);
+        }
+        return outcome;
     }
 
     @AuraEnabled(cacheable=true)

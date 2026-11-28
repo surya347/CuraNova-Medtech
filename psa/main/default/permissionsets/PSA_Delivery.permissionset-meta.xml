@@ -8,6 +8,10 @@
         <apexClass>TimecardApprovalController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <classAccesses>
+        <apexClass>TimesheetController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Full access to the CuraNova professional services delivery model: deployment projects, milestones, tasks, resourcing, timecards, billing and utilization.</description>
     <fieldPermissions>
         <editable>true</editable>
@@ -506,6 +510,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Milestone__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>My_Timesheet</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

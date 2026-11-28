@@ -1,0 +1,279 @@
+<template>
+    <div class="sheet">
+
+        <!-- Header -->
+        <div class="sheet-head">
+            <div class="head-text">
+                <h1 class="head-title">My Timesheet</h1>
+                <p class="head-sub">
+                    {subtitle}
+                    <lightning-helptext
+                        content="Hours are recorded against the confirmed assignment they were worked on. A week spread over two projects becomes two timecards, each sent to that project's delivery manager.">
+                    </lightning-helptext>
+                </p>
+            </div>
+
+            <div class="head-actions">
+                <span class={dirtyClass}>{dirtyNote}</span>
+                <span class="total-pill">{grandTotalLabel} h this week</span>
+                <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
+                    alternative-text="Reload the week" title="Reload the week"
+                    disabled={working} onclick={handleRefresh}></lightning-button-icon>
+            </div>
+        </div>
+
+        <!-- Week navigation -->
+        <div class="controls">
+            <div class="nav-group" role="group" aria-label="Change week">
+                <lightning-button-icon icon-name="utility:chevronleft" variant="border-filled"
+                    alternative-text="Previous week" title="Previous week"
+                    disabled={working} onclick={handlePrevious}></lightning-button-icon>
+                <lightning-button label="This week" variant="neutral"
+                    disabled={isThisWeek} onclick={handleThisWeek}></lightning-button>
+                <lightning-button-icon icon-name="utility:chevronright" variant="border-filled"
+                    alternative-text="Next week" title="Next week"
+                    disabled={working} onclick={handleNext}></lightning-button-icon>
+            </div>
+            <div class="control">
+                <lightning-input type="date" label="Jump to week" variant="label-inline"
+                    value={weekStartText}
+                    field-level-help="Pick any day and the sheet snaps to the Monday of that week."
+                    onchange={handleDatePick}></lightning-input>
+            </div>
+        </div>
+
+        <template if:true={error}>
+            <div class="alert alert-error" role="alert">
+                <lightning-icon icon-name="utility:error" size="xx-small"
+                    variant="inverse"></lightning-icon>
+                <span>{error}</span>
+            </div>
+        </template>
+
+        <!-- Body -->
+        <div class="body">
+            <template if:true={working}>
+                <div class="busy">
+                    <lightning-spinner alternative-text="Working" size="small"
+                        variant="brand"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasProjects}>
+                <template for:each={projects} for:item="project">
+                    <article key={project.projectId} class={project.cardClass}>
+
+                        <header class="project-head">
+                            <div class="project-text">
+                                <h2 class="project-name">{project.projectName}</h2>
+                                <p class="project-practice">{project.practice}</p>
+                            </div>
+                            <div class="project-meta">
+                                <span class={project.badgeClass}>{project.status}</span>
+                                <lightning-helptext
+                                    content="Draft is yours to edit. Submitted is waiting on your delivery manager. Approved is locked and ready to bill. Rejected has come back to you with a reason, and can be edited and sent again.">
+                                </lightning-helptext>
+                                <span class="project-total">{project.projectTotalLabel} h</span>
+                            </div>
+                        </header>
+
+                        <template if:true={project.isRejected}>
+                            <div class="alert alert-reject" role="alert">
+                                <lightning-icon icon-name="utility:undo" size="xx-small"
+                                    variant="inverse"></lightning-icon>
+                                <span>{project.rejectionNote}</span>
+                            </div>
+                        </template>
+
+                        <template if:true={project.lockNote}>
+                            <div class="alert alert-lock" role="status">
+                                <lightning-icon icon-name="utility:lock" size="xx-small">
+                                </lightning-icon>
+                                <span>{project.lockNote}</span>
+                            </div>
+                        </template>
+
+                        <template if:true={project.hasRows}>
+                            <div class="scroller">
+                                <table class="grid">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="who">Assignment</th>
+                                            <th scope="col" class="flag">
+                                                Billable
+                                                <lightning-helptext
+                                                    content="On means these hours are invoiced to the client. Turn it off for internal work, training or rework the client is not charged for.">
+                                                </lightning-helptext>
+                                            </th>
+                                            <template for:each={days} for:item="day">
+                                                <th key={day.dateText} scope="col"
+                                                    class={day.headClass}>{day.dayLabel}</th>
+                                            </template>
+                                            <th scope="col" class="num total">Total</th>
+                                            <th scope="col" class="note-col">
+                                                <span class="sr">Note</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={project.rows} for:item="row">
+                                            <tr key={row.assignmentId}>
+                                                <th scope="row" class="row-name">
+                                                    <span class="nm">{row.label}</span>
+                                                    <span class="sub">{row.subtitle}</span>
+                                                </th>
+                                                <td class="flag">
+                                                    <lightning-input type="toggle"
+                                                        variant="label-hidden"
+                                                        label="Billable"
+                                                        message-toggle-active="Billable"
+                                                        message-toggle-inactive="Not billable"
+                                                        checked={row.billable}
+                                                        disabled={project.readOnly}
+                                                        data-project={project.projectId}
+                                                        data-row={row.assignmentId}
+                                                        onchange={handleBillableChange}>
+                                                    </lightning-input>
+                                                </td>
+                                                <template for:each={row.days} for:item="cell"
+                                                    for:index="dayIndex">
+                                                    <td key={cell.key} class="hours">
+                                                        <lightning-input type="number"
+                                                            variant="label-hidden"
+                                                            label="Hours"
+                                                            step="0.25" min="0" max="24"
+                                                            value={cell.hours}
+                                                            disabled={project.readOnly}
+                                                            data-project={project.projectId}
+                                                            data-row={row.assignmentId}
+                                                            data-day={dayIndex}
+                                                            onchange={handleHoursChange}>
+                                                        </lightning-input>
+                                                    </td>
+                                                </template>
+                                                <td class="num total">{row.rowTotalLabel}</td>
+                                                <td class="note-col">
+                                                    <lightning-button-icon
+                                                        icon-name="utility:note"
+                                                        variant={row.noteIconVariant}
+                                                        size="small"
+                                                        alternative-text="Note for this row"
+                                                        title="Note for this row"
+                                                        data-project={project.projectId}
+                                                        data-row={row.assignmentId}
+                                                        onclick={handleToggleNote}>
+                                                    </lightning-button-icon>
+                                                </td>
+                                            </tr>
+                                            <template if:true={row.showNote}>
+                                                <tr key={row.noteKey} class="note-row">
+                                                    <td colspan="11">
+                                                        <lightning-input type="text"
+                                                            label="Note"
+                                                            variant="label-inline"
+                                                            max-length="255"
+                                                            value={row.notes}
+                                                            disabled={project.readOnly}
+                                                            placeholder="e.g. Pump 14 firmware re-flash after the site power cut"
+                                                            field-level-help="A short line your delivery manager sees with the week. Up to 255 characters."
+                                                            data-project={project.projectId}
+                                                            data-row={row.assignmentId}
+                                                            onchange={handleNoteChange}>
+                                                        </lightning-input>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th scope="row" class="row-name foot">Day total</th>
+                                            <td class="flag"></td>
+                                            <template for:each={project.dayTotals}
+                                                for:item="dayTotal">
+                                                <td key={dayTotal.key} class={dayTotal.cellClass}>
+                                                    {dayTotal.label}</td>
+                                            </template>
+                                            <td class="num total grand">
+                                                {project.projectTotalLabel}</td>
+                                            <td class="note-col"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            <p class="scroll-hint">Scroll sideways for the rest of the week.</p>
+                        </template>
+
+                        <template if:false={project.hasRows}>
+                            <p class="no-rows">
+                                This timecard has no assignment to book against this week.
+                                Ask your delivery manager to confirm a booking, or move the
+                                hours to the project you were actually on.
+                            </p>
+                        </template>
+                    </article>
+                </template>
+
+                <div class="action-bar">
+                    <div class="bar-left">
+                        <span class="bar-total">Week total {grandTotalLabel} hours</span>
+                        <template if:true={dirty}>
+                            <lightning-button label="Discard changes"
+                                variant="base" disabled={working}
+                                onclick={handleDiscard}></lightning-button>
+                        </template>
+                    </div>
+                    <div class="bar-right">
+                        <lightning-button label="Save" variant="neutral"
+                            disabled={saveDisabled} onclick={handleSave}></lightning-button>
+                        <lightning-button label="Submit for Approval" variant="brand"
+                            disabled={submitDisabled}
+                            onclick={handleSubmitClick}></lightning-button>
+                        <lightning-helptext content={submitHelp}></lightning-helptext>
+                    </div>
+                </div>
+            </template>
+
+            <template if:false={hasProjects}>
+                <template if:false={error}>
+                    <div class="empty">
+                        <lightning-icon icon-name="utility:clock" size="small"></lightning-icon>
+                        <p class="empty-title">No confirmed work this week</p>
+                        <p class="empty-body">
+                            Nothing is booked to you for {weekLabel}, so there is nothing to
+                            record. If you did work this week, ask your delivery manager to
+                            confirm the assignment on the project, then come back here. Use
+                            the arrows above to check another week.
+                        </p>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </div>
+
+    <template if:true={showZeroConfirm}>
+        <section role="dialog" tabindex="-1" aria-modal="true"
+            aria-labelledby="zero-heading" class="modal">
+            <div class="modal-box">
+                <header class="modal-head">
+                    <h2 id="zero-heading" class="modal-title">Submit an empty week?</h2>
+                    <p class="modal-sub">{weekLabel}</p>
+                </header>
+                <div class="modal-body">
+                    <p>
+                        There are no hours on this week. Submitting it tells your delivery
+                        manager you worked nothing at all, which is usually not what was
+                        meant. Leave is most likely recorded elsewhere.
+                    </p>
+                </div>
+                <footer class="modal-foot">
+                    <lightning-button label="Go back" variant="neutral"
+                        onclick={handleCancelZero}></lightning-button>
+                    <lightning-button label="Submit anyway" variant="brand"
+                        onclick={handleConfirmZero}></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="backdrop"></div>
+    </template>
+</template>

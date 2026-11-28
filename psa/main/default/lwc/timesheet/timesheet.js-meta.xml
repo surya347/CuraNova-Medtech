@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+<apiVersion>66.0</apiVersion>
+<isExposed>true</isExposed>
+<description>The engineer's own week: hours per assignment per day, grouped by deployment project, with save and submit for approval.</description>
+<masterLabel>My Timesheet</masterLabel>
+<targets>
+<target>lightning__AppPage</target>
+<target>lightning__HomePage</target>
+</targets>
+</LightningComponentBundle>

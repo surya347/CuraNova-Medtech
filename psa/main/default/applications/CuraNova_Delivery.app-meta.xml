@@ -14,7 +14,9 @@
     <tabs>Milestone__c</tabs>
     <tabs>Resource_Request__c</tabs>
     <tabs>Assignment__c</tabs>
+    <tabs>My_Timesheet</tabs>
     <tabs>Timecard__c</tabs>
+    <tabs>Timecard_Approvals</tabs>
     <tabs>Billing_Event__c</tabs>
     <tabs>Utilization__c</tabs>
     <tabs>Skill__c</tabs>
