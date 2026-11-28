@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Create_Deployment_Project__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Gate for the Closed Won automation. Only ticked deals raise a deployment project, so a device-only sale, or a Sales Cloud demo, does not create delivery work.</description>
+    <label>Create Deployment Project</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -20,6 +20,11 @@
                 <default>false</default>
                 <label>Time &amp; Materials</label>
             </value>
+            <value>
+                <fullName>Time and Materials</fullName>
+                <default>false</default>
+                <label>Time and Materials</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

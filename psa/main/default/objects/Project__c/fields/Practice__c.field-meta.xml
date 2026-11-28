@@ -30,6 +30,11 @@
                 <default>false</default>
                 <label>Managed Services</label>
             </value>
+            <value>
+                <fullName>Validation and Compliance</fullName>
+                <default>false</default>
+                <label>Validation and Compliance</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
