@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Runtime switches for the CuraNova delivery automation. Bypass Triggers lets an admin turn the Apex roll-ups off for a data load and recalculate afterwards, rather than firing logic record by record.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>PSA Settings</label>
+    <visibility>Public</visibility>
+</CustomObject>

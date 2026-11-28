@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Percent_Of_Value__c</fullName>
+    <description>Share of the deployment fee this milestone bills. The templates for one project type should total 100 percent.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Percent Of Value</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <type>Percent</type>
+</CustomField>
