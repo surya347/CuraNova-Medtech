@@ -18,12 +18,26 @@ public with sharing class UtilizationBatch implements Database.Batchable<SObject
 
     /** Default: the week just gone. */
     public UtilizationBatch() {
-        this(Date.today().toStartOfWeek().addDays(-7));
+        this(mondayOf(Date.today()).addDays(-7));
     }
 
     public UtilizationBatch(Date weekStart) {
         this.periodStart = weekStart;
         this.periodEnd = weekStart.addDays(6);
+    }
+
+    /**
+     * Date.toStartOfWeek() follows the running user's locale: en_US starts the week
+     * on Sunday, en_GB on Monday. The same scheduled job would then measure a
+     * different seven days depending on who happened to schedule it, and the
+     * snapshots would not reconcile with the Work Planner or the timesheet.
+     * CuraNova's week starts Monday, so it is pinned here. 1 January 1900 was a
+     * Monday, which gives a locale-free anchor.
+     */
+    @TestVisible
+    private static Date mondayOf(Date d) {
+        Integer offset = Math.mod(Date.newInstance(1900, 1, 1).daysBetween(d), 7);
+        return d.addDays(-offset);
     }
 
     public void execute(SchedulableContext sc) {

@@ -12,7 +12,7 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Biomedical Engineering</fullName>
-                <default>false</default>
+                <default>true</default>
                 <label>Biomedical Engineering</label>
             </value>
             <value>
@@ -21,9 +21,9 @@
                 <label>Clinical Applications</label>
             </value>
             <value>
-                <fullName>Validation &amp; Compliance</fullName>
+                <fullName>Validation and Compliance</fullName>
                 <default>false</default>
-                <label>Validation &amp; Compliance</label>
+                <label>Validation and Compliance</label>
             </value>
             <value>
                 <fullName>Managed Services</fullName>
@@ -31,9 +31,10 @@
                 <label>Managed Services</label>
             </value>
             <value>
-                <fullName>Validation and Compliance</fullName>
+                <fullName>Validation &amp; Compliance</fullName>
                 <default>false</default>
-                <label>Validation and Compliance</label>
+                <isActive>false</isActive>
+                <label>Validation &amp; Compliance</label>
             </value>
         </valueSetDefinition>
     </valueSet>
