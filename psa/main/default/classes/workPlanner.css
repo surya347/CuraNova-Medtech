@@ -1,0 +1,88 @@
+.planner-scroll {
+    overflow-x: auto;
+}
+
+table.planner {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.8rem;
+}
+
+table.planner th,
+table.planner td {
+    border: 1px solid #e5e5e5;
+    text-align: center;
+    padding: 0.25rem 0.4rem;
+    white-space: nowrap;
+}
+
+table.planner th.week {
+    font-weight: 600;
+    color: #514f4d;
+    background: #fafaf9;
+    min-width: 3.4rem;
+}
+
+table.planner th.who,
+table.planner td.who {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    background: #ffffff;
+    z-index: 1;
+    min-width: 11rem;
+}
+
+td.who .name {
+    font-weight: 600;
+}
+
+td.who .meta {
+    color: #706e6b;
+    font-size: 0.7rem;
+}
+
+.cell {
+    font-weight: 600;
+    color: #2b2826;
+}
+
+.cell.free {
+    background: #ffffff;
+}
+
+.cell.soft {
+    background: #fef6e6;
+}
+
+.cell.partial {
+    background: #cfe9d4;
+}
+
+.cell.full {
+    background: #7fc08d;
+}
+
+.cell.over {
+    background: #f5b3ae;
+    color: #8e1600;
+}
+
+.key-row {
+    align-items: center;
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.swatch {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid #e5e5e5;
+    margin-right: 0.25rem;
+    margin-left: 0.6rem;
+}
+
+.key-label {
+    margin-right: 0.3rem;
+}

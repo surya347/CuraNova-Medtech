@@ -1,0 +1,197 @@
+<template>
+    <div class="console">
+
+        <!-- Header -->
+        <div class="console-head">
+            <div class="head-text">
+                <h1 class="head-title">Staffing Console</h1>
+                <p class="head-sub">
+                    Pick a request, then book the engineer who fits.
+                    <lightning-helptext
+                        content="Availability here uses the same rules the save enforces, so anyone shown as available can actually be booked.">
+                    </lightning-helptext>
+                </p>
+            </div>
+            <span class="count-chip">{requestCountLabel}</span>
+        </div>
+
+        <template if:true={error}>
+            <div class="alert alert-error" role="alert">{error}</div>
+        </template>
+
+        <div class="panes">
+
+            <!-- Demand -->
+            <section class="pane pane-requests">
+                <h2 class="pane-title">
+                    Waiting to be staffed
+                    <lightning-helptext
+                        content="Requests with a status of Open or Proposed, highest priority and earliest start first.">
+                    </lightning-helptext>
+                </h2>
+
+                <template if:false={hasRequests}>
+                    <div class="empty">
+                        <lightning-icon icon-name="utility:check" size="small"
+                            variant="success"></lightning-icon>
+                        <p class="empty-title">Everything is staffed</p>
+                        <p class="empty-body">No open resource requests right now.</p>
+                    </div>
+                </template>
+
+                <div class="req-list">
+                    <template for:each={requests} for:item="req">
+                        <article key={req.Id} class={req.cardClass}
+                            data-id={req.Id} onclick={handleSelectRequest}
+                            tabindex="0" role="button">
+
+                            <div class="req-top">
+                                <span class="req-role">{req.Role__c}</span>
+                                <span class={req.priorityClass}>{req.Priority__c}</span>
+                            </div>
+
+                            <p class="req-project">{req.projectName}</p>
+                            <template if:true={req.accountName}>
+                                <p class="req-account">{req.accountName}</p>
+                            </template>
+
+                            <div class="req-facts">
+                                <span class="fact">
+                                    <lightning-icon icon-name="utility:location" size="xx-small">
+                                    </lightning-icon>{req.Region__c}
+                                </span>
+                                <span class="fact">
+                                    <lightning-icon icon-name="utility:clock" size="xx-small">
+                                    </lightning-icon>{req.Hours_Per_Week__c} h/wk
+                                </span>
+                                <span class="fact">
+                                    <lightning-icon icon-name="utility:knowledge_base" size="xx-small">
+                                    </lightning-icon>{req.skillName}
+                                </span>
+                                <span class="fact">
+                                    <lightning-icon icon-name="utility:rating" size="xx-small">
+                                    </lightning-icon>{req.ratingLabel}
+                                </span>
+                            </div>
+
+                            <p class="req-dates">
+                                <lightning-formatted-date-time value={req.Start_Date__c}
+                                    day="numeric" month="short"></lightning-formatted-date-time>
+                                &nbsp;to&nbsp;
+                                <lightning-formatted-date-time value={req.End_Date__c}
+                                    day="numeric" month="short" year="numeric">
+                                </lightning-formatted-date-time>
+                            </p>
+                        </article>
+                    </template>
+                </div>
+            </section>
+
+            <!-- Supply -->
+            <section class="pane pane-candidates">
+
+                <template if:false={showCandidatePanel}>
+                    <div class="empty empty-tall">
+                        <lightning-icon icon-name="utility:people" size="small"></lightning-icon>
+                        <p class="empty-title">Pick a request</p>
+                        <p class="empty-body">
+                            Choose one on the left and the engineers who could take it will
+                            appear here, with how much of their week is already booked.
+                        </p>
+                    </div>
+                </template>
+
+                <template if:true={showCandidatePanel}>
+                    <div class="cand-head">
+                        <div>
+                            <h2 class="pane-title no-margin">
+                                Who can take it
+                                <lightning-helptext
+                                    content="Only engineers holding the required skill at or above the minimum rating are listed. Booked hours count confirmed assignments that overlap these dates; holds do not.">
+                                </lightning-helptext>
+                            </h2>
+                            <template if:true={candidateSummary}>
+                                <p class="cand-summary">{candidateSummary}</p>
+                            </template>
+                        </div>
+                        <lightning-button-icon icon-name="utility:close" variant="bare"
+                            alternative-text="Clear selection" title="Clear selection"
+                            onclick={handleClearSelection}>
+                        </lightning-button-icon>
+                    </div>
+
+                    <div class="search-row">
+                        <lightning-input type="search" variant="label-hidden"
+                            placeholder="Filter by name or role"
+                            value={searchTerm} onchange={handleSearch}>
+                        </lightning-input>
+                    </div>
+
+                    <template if:true={loadingCandidates}>
+                        <div class="loading">
+                            <lightning-spinner alternative-text="Checking availability"
+                                size="small" variant="brand"></lightning-spinner>
+                        </div>
+                    </template>
+
+                    <template if:false={loadingCandidates}>
+                        <template if:true={hasVisibleCandidates}>
+                            <div class="cand-grid">
+                                <template for:each={visibleCandidates} for:item="c">
+                                    <article key={c.contactId} class={c.tileClass}>
+
+                                        <div class="cand-top">
+                                            <span class="avatar">{c.initials}</span>
+                                            <div class="cand-who">
+                                                <p class="cand-name">{c.name}</p>
+                                                <p class="cand-role">{c.role} &middot; {c.region}</p>
+                                            </div>
+                                            <span class={c.statusClass}>{c.statusLabel}</span>
+                                        </div>
+
+                                        <div class="cand-meta">
+                                            <span class="meta-item">
+                                                Skill <strong>{c.ratingLabel}</strong>
+                                            </span>
+                                            <span class="meta-item">
+                                                Rate <strong>₹{c.billRate}</strong>/h
+                                            </span>
+                                        </div>
+
+                                        <div class="bar-wrap"
+                                            title={c.busyLabel}>
+                                            <div class={c.barClass} style={c.barStyle}></div>
+                                        </div>
+                                        <p class="bar-label">{c.busyLabel}</p>
+
+                                        <template if:true={c.hasReason}>
+                                            <p class="cand-reason">{c.reason}</p>
+                                        </template>
+
+                                        <lightning-button
+                                            class="cand-action"
+                                            variant="brand"
+                                            label="Book"
+                                            data-id={c.contactId}
+                                            disabled={c.disabled}
+                                            onclick={handleStaff}>
+                                        </lightning-button>
+                                    </article>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template if:false={hasVisibleCandidates}>
+                            <div class="empty">
+                                <lightning-icon icon-name="utility:search" size="small"
+                                    variant="warning"></lightning-icon>
+                                <p class="empty-title">{emptyCandidateHeading}</p>
+                                <p class="empty-body">{emptyCandidateBody}</p>
+                            </div>
+                        </template>
+                    </template>
+                </template>
+            </section>
+        </div>
+    </div>
+</template>

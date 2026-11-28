@@ -1,0 +1,130 @@
+<template>
+    <div class="planner">
+
+        <!-- Header -->
+        <div class="planner-head">
+            <div class="head-text">
+                <h1 class="head-title">Work Planner</h1>
+                <p class="head-sub">
+                    Who is free, who is full, week by week.
+                    <lightning-helptext
+                        content="Each cell shows confirmed hours a week for that engineer. Holds are shown in amber but do not count as committed capacity.">
+                    </lightning-helptext>
+                </p>
+            </div>
+
+            <div class="nav-group" role="group" aria-label="Move the window">
+                <lightning-button-icon icon-name="utility:chevronleft" variant="border-filled"
+                    alternative-text="Earlier weeks" title="Earlier weeks"
+                    onclick={handleShiftBack}></lightning-button-icon>
+                <lightning-button label="Today" variant="neutral"
+                    onclick={handleToday}></lightning-button>
+                <lightning-button-icon icon-name="utility:chevronright" variant="border-filled"
+                    alternative-text="Later weeks" title="Later weeks"
+                    onclick={handleShiftForward}></lightning-button-icon>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control">
+                <lightning-input type="date" label="Start from" value={startDate}
+                    field-level-help="The grid always starts on the Monday of whichever week you pick."
+                    onchange={handleStartChange}></lightning-input>
+            </div>
+            <div class="control">
+                <lightning-combobox label="Show" value={weekCount} options={weekOptions}
+                    field-level-help="How many weeks to show. Longer windows scroll sideways."
+                    onchange={handleWeeksChange}></lightning-combobox>
+            </div>
+            <div class="control">
+                <lightning-combobox label="Practice" value={practiceFilter}
+                    options={practiceOptions}
+                    field-level-help="Narrow the grid to one delivery practice."
+                    onchange={handlePracticeChange}></lightning-combobox>
+            </div>
+        </div>
+
+        <template if:true={hasOverAllocation}>
+            <div class="alert alert-error" role="alert">
+                <lightning-icon icon-name="utility:warning" size="xx-small"
+                    variant="inverse"></lightning-icon>
+                <span>{overAllocationMessage}</span>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="alert alert-error" role="alert"><span>{error}</span></div>
+        </template>
+
+        <!-- Grid -->
+        <div class="grid-wrap">
+            <template if:true={loading}>
+                <div class="loading">
+                    <lightning-spinner alternative-text="Loading the planner" size="small"
+                        variant="brand"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasRows}>
+                <div class="scroller">
+                    <table class="grid">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="who">Engineer</th>
+                                <template for:each={weekLabels} for:item="wk">
+                                    <th key={wk} scope="col" class="week">{wk}</th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={visibleRows} for:item="row">
+                                <tr key={row.contactId}>
+                                    <th scope="row" class={row.rowClass}>
+                                        <span class="nm">{row.name}</span>
+                                        <span class="sub">{row.subtitle}</span>
+                                    </th>
+                                    <template for:each={row.cells} for:item="cell">
+                                        <td key={cell.weekKey} class={cell.cellClass}
+                                            title={cell.title}>
+                                            <template if:true={cell.hours}>
+                                                <span class="h">{cell.hours}</span>
+                                            </template>
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="scroll-hint">Scroll sideways to see further ahead.</p>
+            </template>
+
+            <template if:false={hasRows}>
+                <template if:false={loading}>
+                    <div class="empty">
+                        <lightning-icon icon-name="utility:people" size="small"></lightning-icon>
+                        <p class="empty-title">Nobody to plan</p>
+                        <p class="empty-body">
+                            Either no contacts are flagged as delivery resources, or this
+                            practice filter has no one in it.
+                        </p>
+                    </div>
+                </template>
+            </template>
+        </div>
+
+        <!-- Key -->
+        <div class="legend">
+            <span class="legend-title">
+                Key
+                <lightning-helptext content={capacityNote}></lightning-helptext>
+            </span>
+            <span class="key"><i class="sw sw-free"></i>Free</span>
+            <span class="key"><i class="sw sw-soft"></i>Held</span>
+            <span class="key"><i class="sw sw-partial"></i>Part booked</span>
+            <span class="key"><i class="sw sw-full"></i>Full</span>
+            <span class="key"><i class="sw sw-over"></i>Over capacity</span>
+        </div>
+    </div>
+</template>
